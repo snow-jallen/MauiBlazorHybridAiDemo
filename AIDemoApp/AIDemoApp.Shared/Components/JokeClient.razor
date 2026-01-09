@@ -1,0 +1,40 @@
+@using AIDemoApp.Shared.Services
+
+@inject IJokeAssistant JokeAssistant;
+
+<h3>Get a Joke</h3>
+
+<input @bind="subject" placeholder="Enter a subject" />
+<button @onclick="GetJoke" disabled="@isLoading">Get Joke</button>
+
+@if (isLoading)
+{
+    <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+    </div>
+}
+else if (!string.IsNullOrEmpty(joke))
+{
+    <p>@joke</p>
+}
+
+@code {
+    private string subject;
+    private string joke;
+    private bool isLoading = false;
+
+    private async Task GetJoke()
+    {
+        isLoading = true;
+        joke = string.Empty;
+        
+        try
+        {
+            joke = await JokeAssistant.GetJokeAsync(subject);
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+}
